@@ -37,6 +37,13 @@ type State = {
   isUploaded: boolean;
   commitHash: string;
   // ~~~~~~~~~~~~~~~~~~
+  // Manual test prompt
+  manualPromptOpen: boolean;
+  manualPromptTestId: string | null;
+  manualPromptUnit?: string;
+  manualPromptMode?: "pass_fail" | "value";
+  manualPromptRequireCommentOnFail?: boolean;
+  manualPromptText?: string;
 };
 
 type Actions = {
@@ -74,6 +81,15 @@ type Actions = {
   updateSequenceStatus: (val: StatusType) => void;
   // Global
   clearState: () => void;
+  // Manual test prompt
+  openManualPrompt: (
+    testId: string,
+    unit?: string,
+    mode?: "pass_fail" | "value",
+    requireCommentOnFail?: boolean,
+    promptText?: string,
+  ) => void;
+  closeManualPrompt: () => void;
 };
 
 export const useSequencerStore = create<State & Actions>()(
@@ -129,6 +145,37 @@ export const useSequencerStore = create<State & Actions>()(
     setIsUploaded: (val) => set(() => ({ isUploaded: val })),
     commitHash: "",
     setCommitHash: (val) => set(() => ({ commitHash: val })),
+    // Manual prompt state
+    manualPromptOpen: false,
+    manualPromptTestId: null,
+    manualPromptUnit: undefined,
+    manualPromptMode: undefined,
+    manualPromptRequireCommentOnFail: undefined,
+    manualPromptText: undefined,
+    openManualPrompt: (
+      testId: string,
+      unit?: string,
+      mode?: "pass_fail" | "value",
+      requireCommentOnFail?: boolean,
+      promptText?: string,
+    ) =>
+      set((state) => {
+        state.manualPromptOpen = true;
+        state.manualPromptTestId = testId;
+        state.manualPromptUnit = unit;
+        state.manualPromptMode = mode;
+        state.manualPromptRequireCommentOnFail = requireCommentOnFail;
+        state.manualPromptText = promptText;
+      }),
+    closeManualPrompt: () =>
+      set((state) => {
+        state.manualPromptOpen = false;
+        state.manualPromptTestId = null;
+        state.manualPromptUnit = undefined;
+        state.manualPromptMode = undefined;
+        state.manualPromptRequireCommentOnFail = undefined;
+        state.manualPromptText = undefined;
+      }),
 
     setWebsocketId: (val) =>
       set((state) => {

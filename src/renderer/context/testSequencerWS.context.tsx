@@ -32,12 +32,23 @@ export function TestSequencerWSProvider({
     setBackendState,
   } = useDisplayedSequenceState();
   const { handleUpload, runNextRunnableSequence } = useSequencerState();
-  const { saveCycle, websocketId, setIsLoading, updateSequenceStatus } =
+  const {
+    saveCycle,
+    websocketId,
+    setIsLoading,
+    updateSequenceStatus,
+    openManualPrompt,
+    manualPromptOpen,
+    manualPromptTestId,
+  } =
     useSequencerStore((state) => ({
       saveCycle: state.saveCycle,
       websocketId: state.websocketId,
       setIsLoading: state.setIsLoading,
       updateSequenceStatus: state.updateSequenceStatus,
+      openManualPrompt: state.openManualPrompt,
+      manualPromptOpen: state.manualPromptOpen,
+      manualPromptTestId: state.manualPromptTestId,
     }));
 
   const { sendJsonMessage, lastJsonMessage, readyState } = useWebSocket(
@@ -168,6 +179,22 @@ export function TestSequencerWSProvider({
         updateTestStatus(msg.data.target_id, msg.data.state);
         updateSequenceStatus(msg.data.state);
         setBackendState(msg.data.state);
+        break;
+      case "manual_input":
+        // Open prompt for pytest-driven manual input too
+        try {
+          const idx = elems.findIndex((e) => e.type === "test" && e.id === msg.data.target_id);
+          if (idx !== -1) {
+            const el = elems[idx] as Test;
+            if (!manualPromptOpen || manualPromptTestId !== el.id) {
+              const inputType = msg.data.meta?.inputType as "pass_fail" | "value" | undefined;
+              const requireCommentOnFail = msg.data.meta?.requireCommentOnFail as boolean | undefined;
+              const unit = (msg.data.meta?.unit as string | undefined) ?? el.unit;
+              const promptText = msg.data.error ?? undefined;
+              openManualPrompt(el.id, unit, inputType, requireCommentOnFail, promptText);
+            }
+          }
+        } catch {}
         break;
       case "paused":
         updateTestStatus(msg.data.target_id, msg.data.state);

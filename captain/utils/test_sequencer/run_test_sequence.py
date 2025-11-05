@@ -141,8 +141,18 @@ def _run_pytest(node: TestNode) -> Extract:
         str: error message if any
     """
     start_time = time.time()
+    import os
+    env = os.environ.copy()
+    # Provide context for external/manual input from tests
+    env["FLOJOY_TS_TEST_ID"] = node.id
+    # Backend URL for the test helper to contact
+    host = os.environ.get("FLOJOY_BACKEND_HOST", "127.0.0.1")
+    port = os.environ.get("FLOJOY_BACKEND_PORT", "5392")
+    env["FLOJOY_BACKEND_HOST"] = host
+    env["FLOJOY_BACKEND_PORT"] = port
+    env["FLOJOY_BACKEND_URL"] = f"http://{host}:{port}"
     result = subprocess.run(
-        ["pytest", node.path], stdout=subprocess.PIPE, stderr=subprocess.PIPE
+        ["pytest", node.path], stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env
     )
     end_time = time.time()
 
@@ -362,3 +372,6 @@ async def run_test_sequence(data, ts_manager: TSManager):
     except Exception as e:
         await _stream_result_to_frontend(state=MsgState.error, error=str(e))
         logger.error(f"{e}: {traceback.format_exc()}")
+
+
+# (manual pytest interaction handled via await_user_input in tests)

@@ -1,11 +1,6 @@
 import yaml
 import os
 
-STATUS_CODES = yaml.load(
-    open(
-        os.path.join(os.path.dirname(__file__), "STATUS_CODES.yml"),
-        "r",
-        encoding="utf-8",
-    ),
-    Loader=yaml.Loader,
-)
+status_codes_path = os.path.join(os.path.dirname(__file__), "STATUS_CODES.yml")
+with open(status_codes_path, "r", encoding="utf-8") as f:
+    STATUS_CODES = yaml.safe_load(f)

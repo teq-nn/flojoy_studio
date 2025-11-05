@@ -8,6 +8,7 @@ import {
 } from "@/renderer/routes/common/Layout";
 import { useSequencerStore } from "@/renderer/stores/sequencer";
 import { useShallow } from "zustand/react/shallow";
+import ManualTestModal from "./components/modals/ManualTestModal";
 
 const TestSequencerView = () => {
   const isLoading = useSequencerStore(useShallow((state) => state.isLoading));
@@ -25,6 +26,7 @@ const TestSequencerView = () => {
             <h1 className="font-bold text-gray-500">Loading...</h1>
           </div>
         )}
+        <ManualTestModal />
       </div>
     </DndProvider>
   );

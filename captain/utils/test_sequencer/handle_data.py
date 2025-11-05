@@ -24,9 +24,7 @@ def _handle_run(data: TestSequenceRun, ts_manager: TSManager):
     ts_manager.cleanup()
 
 
-event_to_handle: dict[
-    TestSequenceEvents, Callable[[TestSequenceRun, TSManager], None]
-] = {
+event_to_handle: dict[TestSequenceEvents, Callable[[TestSequenceRun, TSManager], None]] = {
     "subscribe": _handle_subscribe,
     "run": _handle_run,
 }
@@ -47,6 +45,12 @@ def handle_data(data: TestSequenceRun):
         ts_manager.pause_runner()
     elif data.event == "resume":
         ts_manager.resume_runner()
+    elif data.event == "manual_result":
+        # Expected data shape: { testId: string, pass: boolean, value?: number, unit?: string, error?: string }
+        payload = data.data if isinstance(data.data, dict) else {}
+        test_id = payload.get("testId")
+        if test_id:
+            ts_manager.set_manual_result(test_id, payload)
     else:
         with lock:
             event_to_handle[data.event](data, ts_manager)

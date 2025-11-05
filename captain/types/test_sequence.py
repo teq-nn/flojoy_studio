@@ -37,6 +37,7 @@ class TestSequenceMessage(dict):
         is_saved_to_cloud,
         error,
         value,
+        meta: dict | None = None,
     ):
         self["state"] = state
         self["target_id"] = target_id
@@ -46,6 +47,8 @@ class TestSequenceMessage(dict):
         self["is_saved_to_cloud"] = is_saved_to_cloud
         self["error"] = error
         self["value"] = value
+        if meta is not None:
+            self["meta"] = meta
 
     def __setitem__(self, __key: Any, __value: Any) -> None:
         super().__setattr__(__key, __value)

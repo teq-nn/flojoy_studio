@@ -109,12 +109,12 @@ class Project(CloudModel):
 class Part(CloudModel):
     name: str
     product_name: str = Field(..., alias="productName")
-    description: str
+    description: Optional[str] = None
 
 
 class Product(CloudModel):
     name: str
-    description: str
+    description: Optional[str] = None
 
 
 class Station(BaseModel):
@@ -127,7 +127,7 @@ class PartVariation(CloudModel):
     part_id: str = Field(..., alias="partId")
     part_variation_id: str = Field(..., alias="partVariationId")
     part_number: str = Field(..., alias="partNumber")
-    description: str
+    description: Optional[str] = None
 
 
 class Unit(CloudModel):

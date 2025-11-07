@@ -33,7 +33,13 @@ if [[ ! -f "package.json" || ! -f "pyproject.toml" ]]; then
 fi
 
 arch=$(uname -m)
-os_like="$(. /etc/os-release && echo "$ID_LIKE $ID")"
+# Load OS info safely; ID_LIKE may be unset on some systems
+if [[ -r /etc/os-release ]]; then
+  # shellcheck disable=SC1091
+  . /etc/os-release || true
+fi
+os_like="${ID_LIKE:-}${ID_LIKE:+ }${ID:-}"
+if [[ -z "$os_like" ]]; then os_like="unknown"; fi
 log "Detected arch: $arch | OS: $os_like"
 
 if ! grep -qiE 'debian|raspbian|ubuntu' <<<"$os_like"; then
@@ -110,4 +116,3 @@ Tips:
   If you used --install-packaging-deps, required tools are already installed.
 
 EOF
-

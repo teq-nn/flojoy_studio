@@ -65,7 +65,7 @@ jobs:
       - name: Setup Poetry
         uses: abatilo/actions-poetry@v2
         with:
-          poetry-version: "1.6"
+          poetry-version: "1.8.4"
 
       - name: Install Python Dependencies
         run: poetry install

@@ -29,6 +29,7 @@ class TSManager(WSManager):
         self.runner: asyncio.Runner | None = None
         self.pause = False
         self.poison_pill: PoisonPill | None = None
+        self._manual_waiters: dict[str, asyncio.Future] = {}
         super().__init__()
 
     def new_runner(self, runner: asyncio.Runner):
@@ -41,6 +42,8 @@ class TSManager(WSManager):
     def cleanup(self):
         self.runner = None
         self.pause = False
+        # Clear any leftover manual waiters
+        self._manual_waiters.clear()
 
     async def wait_if_paused(self, id_of_test_waiting_for_resume: str):
         logger.info(f"Check if paused: {self.pause}")
@@ -101,6 +104,19 @@ class TSManager(WSManager):
         if self.pause:
             logger.info("Resuming TS Runner")
             self.pause = False
+
+    # Manual test coordination
+    def set_manual_result(self, test_id: str, result: dict):
+        fut = self._manual_waiters.get(test_id)
+        if fut and not fut.done():
+            fut.set_result(result)
+
+    async def wait_for_manual_result(self, test_id: str) -> dict:
+        fut = self._manual_waiters.get(test_id)
+        if fut is None or fut.done():
+            fut = asyncio.get_event_loop().create_future()
+            self._manual_waiters[test_id] = fut
+        return await fut
 
 
 # Manager for flowchart activities (main manager)

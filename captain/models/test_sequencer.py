@@ -40,6 +40,7 @@ class MsgState(StrEnum):
     error = "error"
     paused = "paused"
     test_set_done = "test_set_done"
+    manual_input = "manual_input"
 
 
 class BackendMsg(BaseModel):
@@ -130,7 +131,14 @@ class TestDiscoverContainer(BaseModel):
     response: List[TestDiscoveryResponse] = Field(..., alias="response")
 
 
-TestSequenceEvents = Literal["run", "stop", "subscribe", "pause", "resume"]
+TestSequenceEvents = Literal[
+    "run",
+    "stop",
+    "subscribe",
+    "pause",
+    "resume",
+    "manual_result",
+]
 
 
 class TestData(BaseModel):
@@ -139,4 +147,4 @@ class TestData(BaseModel):
 
 class TestSequenceRun(BaseModel):
     event: TestSequenceEvents
-    data: Union[str, TestRootNode]
+    data: Union[str, TestRootNode, dict]

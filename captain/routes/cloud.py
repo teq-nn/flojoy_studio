@@ -87,7 +87,17 @@ def headers_builder(with_workspace_id=True) -> dict:
         if response.status_code != 200:
             logging.error(f"Failed to get workspace id {url}: {response.text}")
             raise Exception("Failed to get workspace id")
-        workspace_id = response.json()[0]["id"]
+        try:
+            workspace_list = response.json()
+        except Exception as e:  # json decode error or unexpected body
+            logging.error(
+                "Failed to parse workspace list from %s: %s | body=%s",
+                url,
+                e,
+                response.text,
+            )
+            raise
+        workspace_id = workspace_list[0]["id"]
         headers["flojoy-workspace-id"] = workspace_id
     return headers
 
@@ -109,12 +119,12 @@ class Project(CloudModel):
 class Part(CloudModel):
     name: str
     product_name: str = Field(..., alias="productName")
-    description: str
+    description: Optional[str] = None
 
 
 class Product(CloudModel):
     name: str
-    description: str
+    description: Optional[str] = None
 
 
 class Station(BaseModel):
@@ -127,7 +137,7 @@ class PartVariation(CloudModel):
     part_id: str = Field(..., alias="partId")
     part_variation_id: str = Field(..., alias="partVariationId")
     part_number: str = Field(..., alias="partNumber")
-    description: str
+    description: Optional[str] = None
 
 
 class Unit(CloudModel):

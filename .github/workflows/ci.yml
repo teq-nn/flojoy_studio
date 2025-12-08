@@ -90,7 +90,7 @@ jobs:
       - name: Setup Poetry
         uses: abatilo/actions-poetry@v2
         with:
-          poetry-version: "1.6"
+          poetry-version: "1.8.4"
 
       - uses: actions/cache@v3
         name: Cache Poetry

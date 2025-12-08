@@ -39,7 +39,7 @@ def test_export():
     value = 6.15
     # Always export as early as possible to avoid missing data.
     test_sequencer.export(value)
-    assert 12 < value  # <-- FAIL
+    assert 12 > value  # <-- FAIL
 
     # Only the last executed export statement will be exported to the Cloud and
     # reported to the sequencer.

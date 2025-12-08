@@ -2,11 +2,12 @@
 
 # Flojoy Studio
 
-_Open-source test sequencer for hardware validation_ 🟢 🟡 🔴 
+_Open-source test sequencer for hardware validation_ 🟢 🟡 🔴
 
 Use to validate mission critical components such as PCBs, wire harnesses, and battery packs.
 
 ### Features
+
 - Automate pytest, Python, and/or Robot Framework scripts as saveable test sequences
 - No-code GUI to run test sequences - clearly report pass 🟢 / fail 🔴 status to operator
 - No-code, visual scripting interface for common test & measure automation routines

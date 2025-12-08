@@ -26,6 +26,7 @@ export const MsgState = z.enum([
   "test_set_export",
   "test_set_done",
   "running",
+  "manual_input",
   "paused",
   "test_done",
   "error",
@@ -56,6 +57,13 @@ export const BackendMsg = z.object({
   is_saved_to_cloud: z.boolean(),
   error: z.string().nullable(),
   value: z.number().nullable(),
+  meta: z
+    .object({
+      inputType: z.enum(["pass_fail", "value"]).optional(),
+      unit: z.string().nullable().optional(),
+      requireCommentOnFail: z.boolean().optional(),
+    })
+    .optional(),
 });
 export type BackendMsg = z.infer<typeof BackendMsg>;
 

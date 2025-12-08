@@ -10,3 +10,6 @@ docs/pnpm-lock.yaml
 blocks/*
 docs/src/content/*
 .ruff_cache/*
+.pytest_cache/*
+.pytest_cache/**/*
+.pnpm-store/**

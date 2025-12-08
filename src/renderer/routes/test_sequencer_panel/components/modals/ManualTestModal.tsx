@@ -33,16 +33,28 @@ export const ManualTestModal = () => {
   const [unit, setUnit] = useState<string>(manualPromptUnit || "");
   const [comment, setComment] = useState<string>("");
 
+  type ManualResultPayload = {
+    testId: string;
+    pass?: boolean;
+    value?: number;
+    unit?: string;
+    error?: string;
+  };
+
   const onSubmit = () => {
     if (!manualPromptTestId) return;
-    const payload: any = { testId: manualPromptTestId };
+    const payload: ManualResultPayload = { testId: manualPromptTestId };
     if (manualPromptMode === "value") {
       if (value !== "") payload.value = Number(value);
       if (unit !== "") payload.unit = unit;
     } else {
       if (passResult === null) return; // must choose pass/fail
       payload.pass = passResult;
-      if (!passResult && manualPromptRequireCommentOnFail && comment.trim() === "") {
+      if (
+        !passResult &&
+        manualPromptRequireCommentOnFail &&
+        comment.trim() === ""
+      ) {
         return; // require comment on fail
       }
       if (comment.trim() !== "") payload.error = comment.trim();
@@ -57,7 +69,10 @@ export const ManualTestModal = () => {
   };
 
   return (
-    <Dialog open={manualPromptOpen} onOpenChange={(o) => !o && closeManualPrompt()}>
+    <Dialog
+      open={manualPromptOpen}
+      onOpenChange={(o) => !o && closeManualPrompt()}
+    >
       <DialogContent>
         <h2 className="text-lg font-bold text-accent1">Manual Test Input</h2>
         {manualPromptText && (
@@ -69,8 +84,8 @@ export const ManualTestModal = () => {
               variant={passResult === true ? "default" : "outline"}
               className={
                 passResult === true
-                  ? "bg-green-600 hover:bg-green-700 text-white border-green-700"
-                  : "text-green-600 border-green-600 hover:bg-green-50"
+                  ? "border-green-700 bg-green-600 text-white hover:bg-green-700"
+                  : "border-green-600 text-green-600 hover:bg-green-50"
               }
               onClick={() => setPassResult(true)}
             >
@@ -80,8 +95,8 @@ export const ManualTestModal = () => {
               variant={passResult === false ? "destructive" : "outline"}
               className={
                 passResult === false
-                  ? "bg-red-600 hover:bg-red-700 text-white border-red-700"
-                  : "text-red-600 border-red-600 hover:bg-red-50"
+                  ? "border-red-700 bg-red-600 text-white hover:bg-red-700"
+                  : "border-red-600 text-red-600 hover:bg-red-50"
               }
               onClick={() => setPassResult(false)}
             >
@@ -110,23 +125,30 @@ export const ManualTestModal = () => {
             </div>
           </div>
         )}
-        {manualPromptMode !== "value" && manualPromptRequireCommentOnFail && passResult === false && (
-          <div className="mt-2">
-            <p className="mb-1 text-xs text-muted-foreground">Comment (required for Fail)</p>
-            <Input
-              placeholder="Describe failure"
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
-            />
-          </div>
-        )}
+        {manualPromptMode !== "value" &&
+          manualPromptRequireCommentOnFail &&
+          passResult === false && (
+            <div className="mt-2">
+              <p className="mb-1 text-xs text-muted-foreground">
+                Comment (required for Fail)
+              </p>
+              <Input
+                placeholder="Describe failure"
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+              />
+            </div>
+          )}
         <div className="mt-4">
           <Button
             className="w-full"
             onClick={onSubmit}
             disabled={
               (manualPromptMode !== "value" && passResult === null) ||
-              (manualPromptMode !== "value" && passResult === false && !!manualPromptRequireCommentOnFail && comment.trim() === "")
+              (manualPromptMode !== "value" &&
+                passResult === false &&
+                !!manualPromptRequireCommentOnFail &&
+                comment.trim() === "")
             }
           >
             Submit

@@ -26,7 +26,6 @@ const CancelIconSvg = ({ fill }: CancelIconSvgProps) => {
         fontFamily="none"
         fontWeight="none"
         fontSize="none"
-        textAnchor="none"
         style={{ mixBlendMode: "normal" }}
       >
         <g transform="scale(10.66667,10.66667)">

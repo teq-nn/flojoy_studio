@@ -24,7 +24,7 @@ jobs:
       - name: Setup Poetry 1.6
         uses: abatilo/actions-poetry@v2
         with:
-          poetry-version: "1.6"
+          poetry-version: "1.8.4"
 
       - uses: actions/cache@v3
         name: Setup Poetry caching
@@ -87,7 +87,7 @@ jobs:
       - name: Setup Poetry 1.6
         uses: abatilo/actions-poetry@v2
         with:
-          poetry-version: "1.6"
+          poetry-version: "1.8.4"
 
       - name: Install dependencies for pytest
         run: poetry install --with dev

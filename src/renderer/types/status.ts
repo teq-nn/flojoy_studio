@@ -10,7 +10,6 @@ export type BackendStatus = z.infer<typeof BackendStatus>;
 export type SetupStatus = {
   status: "running" | "completed" | "pending" | "error";
   stage:
-    | "check-blocks-resource"
     | "check-python-installation"
     | "install-dependencies"
     | "spawn-captain";

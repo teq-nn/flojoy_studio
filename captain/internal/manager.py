@@ -1,15 +1,9 @@
 import asyncio
-import threading
 import time
-
-from queue import Queue
-from typing import Any
 
 from captain.internal.wsmanager import ConnectionManager
 from captain.models.test_sequencer import MsgState, StatusTypes
-from captain.models.topology import Topology
 from captain.routes.cloud import utcnow_str
-from captain.services.consumer.blocks_watcher import BlocksWatcher
 from captain.types.test_sequence import TestSequenceMessage
 from captain.types.worker import PoisonPill
 from captain.utils.logger import logger
@@ -42,7 +36,6 @@ class TSManager(WSManager):
     def cleanup(self):
         self.runner = None
         self.pause = False
-        # Clear any leftover manual waiters
         self._manual_waiters.clear()
 
     async def wait_if_paused(self, id_of_test_waiting_for_resume: str):
@@ -77,7 +70,6 @@ class TSManager(WSManager):
                 self.poison_pill = PoisonPill()
                 self.runner.close()
             except Exception:
-                # Current Task can't be kill, but this put a "Poison Pill" in queue will stop the next task
                 pass
             self.runner = None
             asyncio.run(
@@ -105,7 +97,6 @@ class TSManager(WSManager):
             logger.info("Resuming TS Runner")
             self.pause = False
 
-    # Manual test coordination
     def set_manual_result(self, test_id: str, result: dict):
         fut = self._manual_waiters.get(test_id)
         if fut and not fut.done():
@@ -117,58 +108,3 @@ class TSManager(WSManager):
             fut = asyncio.get_event_loop().create_future()
             self._manual_waiters[test_id] = fut
         return await fut
-
-
-# Manager for flowchart activities (main manager)
-class Manager(WSManager):
-    def __init__(self):
-        super().__init__()
-        self.running_topology: Topology | None = None  # holds the topology
-        self.debug_mode = False
-        self.task_queue: Queue[Any] = Queue()
-        self.finish_queue: Queue[Any] = Queue()
-        self.thread_count = 0
-
-    def end_worker_threads(self):
-        for _ in range(self.thread_count):
-            self.task_queue.put(PoisonPill())  # poison pill
-            self.finish_queue.put(PoisonPill())  # poison pill
-
-
-class WatchManager(object):
-    _instance = None
-
-    @classmethod
-    def get_instance(cls):
-        if not cls._instance:
-            cls._instance = WatchManager()
-            return cls._instance
-        return cls._instance
-
-    def __init__(self) -> None:
-        self.create_new_thread()
-
-    def create_new_thread(self):
-        block_watcher = BlocksWatcher()
-
-        async def run_services(stop_flag: threading.Event):
-            await block_watcher.run(stop_flag)
-
-        logger.info("Starting thread for startup event")
-        self.thread_event = threading.Event()
-        thread = threading.Thread(
-            target=lambda: asyncio.run(run_services(self.thread_event))
-        )
-        thread.daemon = True
-        self.watch_thread = thread
-        self.is_thread_running = False
-
-    def start_thread(self):
-        self.watch_thread.start()
-        self.is_thread_running = True
-
-    def restart(self):
-        if self.is_thread_running:
-            self.thread_event.set()
-            self.create_new_thread()
-            self.start_thread()
